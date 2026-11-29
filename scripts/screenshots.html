@@ -1,0 +1,151 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Still screenshots</title>
+<style>
+  :root { --night:#141a33; --night2:#1f2850; --dawn:#e9b65f; --ink:#1b1608; --star:#eef0fa; --dim:#a8afcc;
+          --glass:rgba(255,255,255,.08); --line:rgba(255,255,255,.14);
+          --serif: "New York", "Iowan Old Style", Georgia, serif; --ui: -apple-system, "SF Pro Text", Inter, system-ui, sans-serif; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100vw; height: 100vh; overflow: hidden; }
+  body { font-family: var(--ui); color: var(--star);
+    background: radial-gradient(130% 55% at 50% 105%, rgba(233,182,95,.65), transparent 62%), linear-gradient(180deg, #10152b, #1f2850 65%, #3b3a5c); }
+  .shot { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; padding-top: 7vh; }
+  .shot.on { display: flex; }
+  .cap { font-family: var(--serif); font-size: 5.2vh; line-height: 1.08; text-align: center; padding: 0 6vw; letter-spacing: -.01em; }
+  .cap em { color: var(--dawn); font-style: italic; }
+  .sub { color: var(--dim); font-size: 2.1vh; margin-top: 1.4vh; text-align: center; padding: 0 10vw; }
+  .phone { margin-top: 4.5vh; width: 78vw; height: 78vh; border-radius: 7vh 7vh 0 0; padding: 1.6vh 1.6vh 0; background: #070910;
+    box-shadow: 0 0 0 .35vh #2b3150, 0 4vh 8vh rgba(0,0,0,.45); }
+  .screen { height: 100%; border-radius: 5.6vh 5.6vh 0 0; overflow: hidden; position: relative; display: flex; flex-direction: column; padding: 6.5vh 2.6vh 2vh; font-size: 1.75vh;
+    background: radial-gradient(120% 60% at 50% 115%, rgba(233,182,95,.5), transparent 60%), linear-gradient(180deg, var(--night), var(--night2) 70%, #3b3a5c); }
+  .screen::before { content:""; position:absolute; top:1.6vh; left:50%; translate:-50% 0; width:13vh; height:3.6vh; border-radius:2vh; background:#070910; }
+  .status { position:absolute; top:2.1vh; left:4vh; right:4vh; display:flex; justify-content:space-between; font-weight:600; font-size:1.7vh; }
+  .serif { font-family: var(--serif); }
+  .eyebrow { font-size: 1.35vh; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+  .btn { display:block; text-align:center; padding: 1.9vh; border-radius: 2.2vh; background: var(--dawn); color: var(--ink); font-weight: 700; font-size: 2vh; }
+  .ghost { display:block; text-align:center; padding: 1.7vh; border-radius: 2.2vh; color: var(--star); font-weight: 600; font-size: 1.9vh; }
+  .card { background: var(--glass); border: 1px solid var(--line); border-radius: 2.4vh; padding: 2vh; }
+  .center { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap: 2vh; }
+  .chips { display:flex; gap:.9vh; flex-wrap:wrap; justify-content:center; }
+  .chip { padding:.8vh 1.5vh; border-radius:99px; border:1px solid var(--line); color:var(--dim); font-size:1.6vh; }
+  .chip.on { background:var(--dawn); color:var(--ink); border-color:var(--dawn); font-weight:700; }
+  .seg { display:flex; background: rgba(255,255,255,.1); border-radius: 1.3vh; padding: .4vh; font-size: 1.6vh; font-weight: 600; }
+  .seg span { flex:1; text-align:center; padding:.9vh; border-radius:1vh; color: var(--star); }
+  .seg span.on { background: rgba(255,255,255,.22); }
+  .field { background: var(--glass); border:1px solid var(--line); border-radius: 1.8vh; padding: 1.6vh; text-align:left; font-size: 1.85vh; min-height: 10vh; width: 100%; }
+  .caret { display:inline-block; width:2px; height:2vh; background:var(--dawn); vertical-align:-.3vh; }
+  .week { display:grid; grid-template-columns: repeat(7,1fr); gap:.7vh; font-size:1.3vh; color:var(--dim); text-align:center; width:100%; }
+  .week i { display:block; height:3.4vh; border-radius:1vh; border:1px solid var(--line); background:var(--glass); margin-bottom:.5vh; }
+  .week i.on { background:var(--dawn); border-color:var(--dawn); }
+  .stats { display:grid; grid-template-columns: repeat(3,1fr); gap: 1.2vh; }
+  .stats .card b { display:block; font-size: 2.8vh; }
+  .stats .card span { color: var(--dim); font-size: 1.35vh; }
+  .app { display:flex; align-items:center; gap:1.2vh; font-weight:600; padding:.6vh 0; }
+  .dot { width:3vh; height:3vh; border-radius:.8vh; }
+  .tt { background: linear-gradient(135deg,#25f4ee,#fe2c55); } .ig { background: linear-gradient(135deg,#f9ce34,#ee2a7b 55%,#6228d7); } .yt { background:#ff2a2a; }
+  .shield { background: linear-gradient(180deg, rgba(20,26,51,.92), rgba(20,26,51,.97)); }
+  .entry { border-bottom: 1px solid var(--line); padding: 1.6vh 0; }
+  .entry p { font-family: var(--serif); font-size: 2.1vh; margin: .8vh 0; }
+  .entry small { color: var(--dawn); font-size: 1.4vh; }
+  .tabbar { margin-top:auto; display:flex; justify-content:space-around; padding-top:1.4vh; border-top:1px solid var(--line); font-size:1.3vh; color:var(--dim); }
+  .tabbar .on { color: var(--dawn); }
+</style></head>
+<body>
+
+<!-- 1. The pause screen (iOS Screen Time shield) -->
+<section class="shot" id="s1">
+  <h1 class="cap">Pray before<br>you <em>scroll</em></h1>
+  <p class="sub">Still pauses TikTok, Instagram and more with a moment for God.</p>
+  <div class="phone"><div class="screen shield"><div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="center" style="gap:2.4vh;padding:0 1vh">
+      <div style="font-size:7vh;color:var(--dawn)">✦</div>
+      <div style="font-size:2.6vh;font-weight:700">TikTok is paused</div>
+      <div style="color:#e0e2ea;font-size:2vh;line-height:1.45">“Be still, and know that I am God.”<br>Psalm 46:10</div>
+    </div>
+    <div style="display:grid;gap:1vh;margin-bottom:3vh">
+      <span class="btn">Pray to unlock</span><span class="ghost">Not now</span>
+    </div>
+  </div></div>
+</section>
+
+<!-- 2. Prayer -->
+<section class="shot" id="s2">
+  <h1 class="cap">Pray first, then<br>your apps <em>open</em></h1>
+  <p class="sub">Say Amen, or write a one-line prayer.</p>
+  <div class="phone"><div class="screen"><div class="status"><span>9:42</span><span>●●● ▮</span></div>
+    <div style="display:grid;gap:2.2vh;justify-items:center;text-align:center">
+      <div class="eyebrow">What's on your heart?</div>
+      <div class="chips"><span class="chip on">Anxiety</span><span class="chip">Peace</span><span class="chip">Strength</span><span class="chip">Hope</span></div>
+      <p class="serif" style="font-size:3vh;line-height:1.2;margin-top:1vh">“Casting all your care upon him; for he careth for you.”</p>
+      <div class="eyebrow">1 Peter 5:7</div>
+      <div class="seg" style="width:100%"><span>Amen</span><span class="on">Prayer</span><span>Thanks</span></div>
+      <div class="field">Lord, help me trust you with tomorrow's interview<span class="caret"></span></div>
+    </div>
+    <div style="margin-top:auto;display:grid;gap:1vh;text-align:center">
+      <span class="btn">Amen · open for 15 min</span>
+      <span style="color:var(--dim);font-size:1.4vh">Your paused apps open for 15 minutes, then pause again.</span>
+    </div>
+  </div></div>
+</section>
+
+<!-- 3. Home / streak -->
+<section class="shot" id="s3">
+  <h1 class="cap">Build a daily<br><em>streak</em> with God</h1>
+  <p class="sub">See your prayers add up, day after day.</p>
+  <div class="phone"><div class="screen"><div class="status"><span>8:15</span><span>●●● ▮</span></div>
+    <div class="eyebrow">Wednesday, March 4</div>
+    <div class="serif" style="font-size:4.2vh;margin:.4vh 0 2vh">Good morning</div>
+    <div class="card" style="display:grid;gap:1.4vh;justify-items:center;margin-bottom:1.6vh">
+      <div class="serif" style="font-size:8vh;line-height:1;color:var(--dawn)">12</div>
+      <div class="eyebrow">days putting God first</div>
+      <div class="week"><div><i class="on"></i>T</div><div><i class="on"></i>F</div><div><i class="on"></i>S</div><div><i class="on"></i>S</div><div><i class="on"></i>M</div><div><i class="on"></i>T</div><div><i class="on"></i>W</div></div>
+    </div>
+    <div class="stats" style="margin-bottom:1.6vh">
+      <div class="card"><b>42</b><span>pauses this week</span></div>
+      <div class="card"><b>18</b><span>prayers this week</span></div>
+      <div class="card"><b>27</b><span>times you chose not to scroll</span></div>
+    </div>
+    <div class="card">
+      <div class="eyebrow" style="margin-bottom:1vh">Paused apps</div>
+      <div class="app"><i class="dot tt"></i>TikTok</div><div class="app"><i class="dot ig"></i>Instagram</div><div class="app"><i class="dot yt"></i>YouTube</div>
+    </div>
+    <div class="tabbar"><span class="on">☀︎ Today</span><span>Journal</span><span>Settings</span></div>
+  </div></div>
+</section>
+
+<!-- 4. Morning devotional -->
+<section class="shot" id="s4">
+  <h1 class="cap">Start every<br>morning with <em>Him</em></h1>
+  <p class="sub">Morning lock keeps apps paused until a 2-minute devotional.</p>
+  <div class="phone"><div class="screen" style="background:radial-gradient(120% 70% at 50% 112%, rgba(233,182,95,.95), transparent 62%), linear-gradient(180deg,#1f2850,#4a3f6b 70%,#8a6a6a)">
+    <div class="status"><span>6:58</span><span>●●● ▮</span></div>
+    <div class="eyebrow">Morning lock</div>
+    <div style="display:flex;gap:.7vh;margin-top:1.4vh"><i style="flex:1;height:.5vh;border-radius:9px;background:var(--dawn)"></i><i style="flex:1;height:.5vh;border-radius:9px;background:var(--line)"></i><i style="flex:1;height:.5vh;border-radius:9px;background:var(--line)"></i></div>
+    <div class="center">
+      <div class="eyebrow">Read slowly</div>
+      <p class="serif" style="font-size:3.3vh;line-height:1.2">“It is of the LORD's mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.”</p>
+      <div class="eyebrow">Lamentations 3:22–23</div>
+    </div>
+    <span class="btn" style="margin-bottom:1vh">Continue</span>
+  </div></div>
+</section>
+
+<!-- 5. Journal -->
+<section class="shot" id="s5">
+  <h1 class="cap">Look back on<br>answered <em>prayers</em></h1>
+  <p class="sub">A private prayer journal that stays on your iPhone.</p>
+  <div class="phone"><div class="screen"><div class="status"><span>21:04</span><span>●●● ▮</span></div>
+    <div class="serif" style="font-size:4.2vh;margin-bottom:1vh">Prayer journal</div>
+    <div class="entry"><div class="eyebrow">Thankful for · Today</div><p>My sister's call this morning. I needed it more than she knew.</p><small>Psalm 107:1</small></div>
+    <div class="entry"><div class="eyebrow">Prayer · Yesterday</div><p>Lord, help me trust you with tomorrow's interview.</p><small>1 Peter 5:7</small></div>
+    <div class="entry"><div class="eyebrow">Morning devotional · Mon</div><p>Give me patience with the kids today, and help me listen more than I speak.</p><small>Psalm 143:8</small></div>
+    <div class="entry"><div class="eyebrow">Prayer · Sun</div><p>Thank you for a peaceful week. Help me rest in you.</p><small>Matthew 11:28</small></div>
+    <div class="tabbar"><span>Today</span><span class="on">Journal</span><span>Settings</span></div>
+  </div></div>
+</section>
+
+<script>
+  const id = new URLSearchParams(location.search).get('shot') || 's1';
+  document.getElementById(id).classList.add('on');
+</script>
+</body></html>
