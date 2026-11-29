@@ -1,5 +1,7 @@
 # Still: Pray Before You Scroll
 
+![Still app screens](store/preview.png)
+
 An iPhone app that pauses distracting apps with a Bible verse. You pray, and the apps open for 15 minutes, then pause again.
 
 - Native SwiftUI app for iOS 17 and later, plus 3 Screen Time extensions
