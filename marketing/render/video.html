@@ -1,0 +1,265 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Still video renderer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+  /* Frame is 1080x1920. Everything is placed in px so each rendered frame is exact. */
+  :root { --night:#141a33; --night2:#1f2850; --dawn:#e9b65f; --ink:#1b1608; --star:#eef0fa; --dim:#a8afcc;
+          --glass:rgba(255,255,255,.08); --line:rgba(255,255,255,.16);
+          --serif:"Instrument Serif", Georgia, serif; --ui:"Manrope", Inter, system-ui, sans-serif; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; }
+  body { font-family: var(--ui); color: var(--star); position: relative;
+    background: radial-gradient(130% 50% at 50% 108%, rgba(233,182,95,.7), transparent 62%), linear-gradient(180deg,#0f1429,#1f2850 62%,#3b3a5c); }
+  #glow { position:absolute; inset:0; background: radial-gradient(90% 40% at 50% 100%, rgba(233,182,95,.9), transparent 70%); opacity:0; }
+  .layer { position: absolute; inset: 0; opacity: 0; }
+  .cap { position:absolute; left:70px; right:70px; top:150px; text-align:center; font-family:var(--serif); font-size:92px; line-height:1.05; letter-spacing:-.01em; text-shadow:0 4px 30px rgba(0,0,0,.35); }
+  .cap em { color: var(--dawn); }
+  .cap.small { font-size: 74px; }
+  .brand { position:absolute; left:0; right:0; bottom:90px; text-align:center; font-weight:700; font-size:34px; letter-spacing:.02em; color:var(--dim); }
+  .brand b { color: var(--star); }
+
+  /* Phone */
+  #phone { position:absolute; left:155px; width:770px; top:560px; height:1500px; border-radius:110px 110px 0 0; padding:24px 24px 0; background:#070910; box-shadow:0 0 0 6px #2b3150, 0 60px 120px rgba(0,0,0,.5); opacity:0; }
+  .screen { position:relative; height:100%; border-radius:88px 88px 0 0; overflow:hidden; background: radial-gradient(120% 60% at 50% 115%, rgba(233,182,95,.5), transparent 60%), linear-gradient(180deg,var(--night),var(--night2) 70%,#3b3a5c); }
+  .screen::after { content:""; position:absolute; top:22px; left:50%; translate:-50% 0; width:200px; height:56px; border-radius:30px; background:#070910; z-index:9; }
+  .sv { position:absolute; inset:0; padding:120px 44px 40px; display:flex; flex-direction:column; opacity:0; font-size:28px; }
+  .status { position:absolute; top:34px; left:64px; right:64px; display:flex; justify-content:space-between; font-weight:700; font-size:28px; z-index:10; }
+  .eyebrow { font-size:22px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
+  .btn { display:block; text-align:center; padding:30px; border-radius:34px; background:var(--dawn); color:var(--ink); font-weight:800; font-size:32px; }
+  .ghost { display:block; text-align:center; padding:26px; color:var(--star); font-weight:700; font-size:30px; }
+  .center { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:30px; }
+  .verse { font-family:var(--serif); font-size:52px; line-height:1.15; }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:44px 24px; margin-top:30px; }
+  .app { display:grid; justify-items:center; gap:12px; font-size:22px; font-weight:600; }
+  .ic { width:128px; height:128px; border-radius:30px; }
+  .chips { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
+  .chip { padding:12px 24px; border-radius:99px; border:2px solid var(--line); color:var(--dim); font-size:24px; font-weight:600; }
+  .chip.on { background:var(--dawn); color:var(--ink); border-color:var(--dawn); font-weight:800; }
+  .field { background:var(--glass); border:2px solid var(--line); border-radius:28px; padding:26px; font-size:30px; min-height:150px; width:100%; text-align:left; }
+  .caret { display:inline-block; width:3px; height:34px; background:var(--dawn); vertical-align:-5px; }
+  .card { background:var(--glass); border:2px solid var(--line); border-radius:36px; padding:30px; }
+  .week { display:grid; grid-template-columns:repeat(7,1fr); gap:10px; font-size:20px; color:var(--dim); text-align:center; width:100%; }
+  .week i { display:block; height:52px; border-radius:14px; border:2px solid var(--line); background:var(--glass); margin-bottom:8px; }
+  .week i.on { background:var(--dawn); border-color:var(--dawn); }
+
+  /* Notification + tap */
+  #banner { position:absolute; left:190px; right:190px; top:620px; background:rgba(245,246,250,.96); color:#111; border-radius:44px; padding:30px 34px; display:flex; gap:24px; align-items:center; opacity:0; box-shadow:0 20px 60px rgba(0,0,0,.35); z-index:20; }
+  #banner .ic { width:84px; height:84px; border-radius:20px; background: linear-gradient(180deg,#1f2850,#e9b65f); flex:none; }
+  #banner b { display:block; font-size:30px; } #banner span { font-size:27px; color:#444; }
+  #tap { position:absolute; width:120px; height:120px; margin:-60px 0 0 -60px; border-radius:50%; background:rgba(255,255,255,.45); border:4px solid #fff; opacity:0; z-index:30; }
+
+  /* Full-screen text scenes */
+  .full { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:0 100px; gap:44px; }
+  .bigverse { font-family:var(--serif); font-size:92px; line-height:1.1; }
+  .bigverse span { opacity:0; }
+  .ref { font-size:34px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--dawn); }
+  .note { font-size:44px; color:var(--dim); line-height:1.3; }
+  .endtitle { font-family:var(--serif); font-size:190px; line-height:1; }
+  .endsub { font-size:48px; color:var(--dim); }
+  .pill { font-size:38px; font-weight:800; padding:24px 44px; border-radius:99px; background:var(--dawn); color:var(--ink); }
+  .opt { width:100%; text-align:left; display:grid; grid-template-columns:110px 1fr; gap:24px; align-items:start; background:var(--glass); border:2px solid var(--line); border-radius:40px; padding:36px; }
+  .opt .n { font-family:var(--serif); font-size:96px; line-height:.9; color:var(--dawn); }
+  .opt p { font-family:var(--serif); font-size:50px; line-height:1.15; }
+  .opt small { display:block; margin-top:12px; font-family:var(--ui); font-size:26px; font-weight:800; letter-spacing:.1em; color:var(--dim); text-transform:uppercase; }
+  .step { display:flex; gap:28px; align-items:center; font-size:46px; font-weight:700; text-align:left; width:100%; }
+  .step i { flex:none; width:88px; height:88px; border-radius:50%; background:var(--dawn); color:var(--ink); font-style:normal; display:grid; place-items:center; font-size:44px; font-weight:800; }
+</style></head>
+<body>
+<div id="glow"></div>
+<div id="stage"></div>
+<div id="tap"></div>
+
+<script>
+// ---------- helpers ----------
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => { x = clamp(x); return x < .5 ? 2*x*x : 1 - Math.pow(-2*x + 2, 2) / 2; };
+// Opacity for something visible from a to b, fading over f seconds at each end (no fade at a<=0 or b>=end).
+const win = (t, a, b, f = 0.35) => Math.min(a <= 0 ? 1 : ease((t - a) / f), b >= 999 ? 1 : ease((b - t) / f));
+const $ = (s) => document.querySelector(s);
+
+const STATUS = '<div class="status"><span>9:41</span><span>●●● ▮</span></div>';
+const ENDING = {
+  soon: { title: "Still", sub: "Pray before you scroll", pill: "Coming soon to the App Store" },
+  live: { title: "Still", sub: "Pray before you scroll", pill: "Free 3-day trial · link in bio" },
+};
+
+// ---------- screens ----------
+const SCREENS = {
+  home: `<div class="sv" id="s-home">${STATUS}
+    <div class="grid">
+      ${[["Photos","linear-gradient(135deg,#fbd786,#f7797d)"],["Messages","#34c759"],["Camera","#8e8e93"],["Maps","linear-gradient(135deg,#a8e063,#56ab2f)"],
+         ["TikTok","linear-gradient(135deg,#25f4ee,#111 45%,#fe2c55)"],["Instagram","linear-gradient(135deg,#f9ce34,#ee2a7b 55%,#6228d7)"],["YouTube","#ff2a2a"],["Notes","#ffd60a"],
+         ["Music","linear-gradient(135deg,#fc5c7d,#e8384f)"],["Still","linear-gradient(180deg,#1f2850,#e9b65f)"],["Mail","#0a84ff"],["Settings","#636366"]]
+        .map(([n,c]) => `<div class="app" id="app-${n}"><div class="ic" style="background:${c}"></div>${n}</div>`).join("")}
+    </div></div>`,
+  shield: `<div class="sv" id="s-shield" style="background:linear-gradient(180deg,rgba(20,26,51,.96),rgba(20,26,51,.99))">${STATUS}
+    <div class="center"><div style="font-size:110px;color:var(--dawn)">✦</div>
+      <div style="font-size:44px;font-weight:800">TikTok is paused</div>
+      <div style="color:#dfe2ea;font-size:36px;line-height:1.45">“Be still, and know that I am God.”<br>Psalm 46:10</div></div>
+    <div style="display:grid;gap:14px;margin-bottom:230px"><span class="btn" id="b-pray">Pray to unlock</span><span class="ghost">Not now</span></div></div>`,
+  pray: `<div class="sv" id="s-pray">${STATUS}
+    <div style="display:grid;gap:30px;justify-items:center;text-align:center">
+      <div class="eyebrow">What's on your heart?</div>
+      <div class="chips"><span class="chip">Anxiety</span><span class="chip on">Peace</span><span class="chip">Strength</span><span class="chip">Hope</span></div>
+      <p class="verse" style="margin-top:14px">“Thou wilt keep him in perfect peace, whose mind is stayed on thee.”</p>
+      <div class="eyebrow">Isaiah 26:3</div>
+      <div class="field"><span id="typed"></span><span class="caret"></span></div>
+    </div>
+    <div style="margin-top:auto;margin-bottom:250px"><span class="btn" id="b-amen">Amen · open for 15 min</span></div></div>`,
+  done: `<div class="sv" id="s-done"><div class="center" style="gap:34px">
+      <div style="font-size:120px;color:var(--dawn)">☀︎</div>
+      <div class="verse" style="font-size:96px">Amen</div>
+      <div style="color:var(--dim);font-size:34px;line-height:1.4">Your apps are open until 9:57.<br>Go ahead and open them.</div>
+      <div style="color:var(--dawn);font-weight:800;font-size:34px">12-day streak</div></div></div>`,
+  today: `<div class="sv" id="s-today">${STATUS}
+      <div class="eyebrow">Wednesday</div>
+      <div class="verse" style="font-size:64px;margin:6px 0 30px">Good evening</div>
+      <div class="card" style="display:grid;gap:22px;justify-items:center">
+        <div class="verse" style="font-size:150px;line-height:1;color:var(--dawn)">12</div>
+        <div class="eyebrow">days putting God first</div>
+        <div class="week">${"TFSSMTW".split("").map(d => `<div><i class="on"></i>${d}</div>`).join("")}</div>
+      </div></div>`,
+};
+
+// ---------- videos ----------
+// Each video: duration (s), build() adds DOM, frame(t) sets everything for time t.
+function phoneWith(names) {
+  return `<div id="phone"><div class="screen">${names.map(n => SCREENS[n]).join("")}</div></div>`;
+}
+function caps(list) {
+  return list.map((c, i) => `<div class="cap ${c.cls||""}" id="cap${i}" style="opacity:0">${c.html}</div>`).join("");
+}
+function runCaps(t, list) {
+  list.forEach((c, i) => { const o = win(t, c.a, c.b, .3); const el = $("#cap"+i); el.style.opacity = o; el.style.transform = `translateY(${(1-o)*24}px)`; });
+}
+function tap(t, at, sel) {
+  const k = (t - at) / .45, el = $("#tap");
+  if (k < 0 || k > 1) { el.style.opacity = 0; return; }
+  const r = $(sel).getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + Math.min(r.height / 2, 60);
+  el.style.left = x + "px"; el.style.top = y + "px";
+  el.style.opacity = 1 - k; el.style.transform = `scale(${.6 + k*.7})`;
+}
+function endCard(kind) {
+  const e = ENDING[kind];
+  return `<div class="layer full" id="end"><div class="endtitle">${e.title}</div><div class="endsub">${e.sub}</div><div class="pill">${e.pill}</div></div>`;
+}
+function verseScene(id, words, ref, note) {
+  return `<div class="layer full" id="${id}"><div class="bigverse">${words.split(" ").map(w => `<span>${w} </span>`).join("")}</div>
+    <div class="ref">${ref}</div>${note ? `<div class="note">${note}</div>` : ""}</div>`;
+}
+function revealWords(t, id, a, perWord = .22) {
+  document.querySelectorAll(`#${id} .bigverse span`).forEach((s, i) => { s.style.opacity = ease((t - a - i*perWord) / .3); });
+}
+
+const VIDEOS = {
+  // 1. Full demo
+  demo: (ending) => {
+    const C = [
+      { a: 0, b: 3.2, html: "POV: your phone won't let you open <em>TikTok</em> until you pray" },
+      { a: 3.4, b: 8.2, html: "It shows you a <em>verse</em> first" },
+      { a: 8.6, b: 12.2, html: "You take a moment <em>to pray</em>" },
+      { a: 12.4, b: 14.6, html: "Then your apps open for <em>15 minutes</em>" },
+    ];
+    return { duration: 17.5,
+      build: () => phoneWith(["home","shield","pray","done"]) + caps(C) +
+        `<div id="banner"><div class="ic"></div><div><b>Still</b><span>Tap here to pray. Then your apps will open.</span></div></div>` + endCard(ending),
+      frame: (t) => {
+        runCaps(t, C);
+        const ph = win(t, 0, 14.8); $("#phone").style.opacity = ph;
+        $("#phone").style.transform = `translateY(${(1-ph)*60}px)`;
+        $("#s-home").style.opacity = win(t, 0, 3.3, .25);
+        $("#s-shield").style.opacity = win(t, 3.1, 8.5, .3);
+        $("#s-pray").style.opacity = win(t, 8.3, 12.5, .3);
+        $("#s-done").style.opacity = win(t, 12.3, 999, .3);
+        $("#glow").style.opacity = .6 * win(t, 12.3, 15, .5);
+        if (t < 4) tap(t, 2.6, "#app-TikTok .ic"); else if (t < 7.5) tap(t, 6.6, "#b-pray"); else if (t < 10) tap(t, 8.0, "#banner"); else tap(t, 11.7, "#b-amen");
+        const bn = $("#banner"), bk = win(t, 7.0, 8.5, .3);
+        bn.style.opacity = bk; bn.style.transform = `translateY(${(1-bk)*-80}px)`;
+        const full = "Lord, help me put you first today.";
+        $("#typed").textContent = full.slice(0, Math.floor(clamp((t - 9.0) / 2.2) * full.length));
+        const end = $("#end"); end.style.opacity = win(t, 14.8, 999, .5);
+      } };
+  },
+
+  // 2. Would you use this?
+  question: () => {
+    return { duration: 13,
+      build: () => `<div class="layer full" id="q1"><div class="cap" style="position:static;font-size:104px">Would you use an app that makes you <em>pray</em> before you scroll?</div></div>
+        <div class="layer full" id="q2" style="gap:56px;padding:0 120px">
+          <div class="step" id="st1"><i>1</i>Open TikTok</div>
+          <div class="step" id="st2"><i>2</i>See a Bible verse instead</div>
+          <div class="step" id="st3"><i>3</i>Pray, then it opens for 15 min</div>
+        </div>
+        <div class="layer full" id="q3"><div class="cap" style="position:static;font-size:150px">Yes or no?</div><div class="note">Be honest in the comments 👇</div></div>`,
+      frame: (t) => {
+        $("#q1").style.opacity = win(t, 0, 3.6);
+        $("#q2").style.opacity = win(t, 3.6, 9.4);
+        [1,2,3].forEach(i => { const o = ease((t - 3.8 - (i-1)*1.4) / .4); const el = $("#st"+i); el.style.opacity = o; el.style.transform = `translateX(${(1-o)*-40}px)`; });
+        $("#q3").style.opacity = win(t, 9.4, 999);
+        $("#glow").style.opacity = .5 * win(t, 9.4, 999, .6);
+      } };
+  },
+
+  // 3–5. Topic verse videos
+  verse: (topic) => {
+    const T = {
+      anxiety: { hook: "If you're <em>anxious</em> right now, this is the verse my phone shows me", words: "Casting all your care upon him; for he careth for you.", ref: "1 Peter 5:7", note: "Take a breath. You're not carrying it alone." },
+      rest:    { hook: "If you're <em>exhausted</em> right now, read this before you scroll", words: "Come unto me, all ye that labour and are heavy laden, and I will give you rest.", ref: "Matthew 11:28", note: "Put the phone down for a minute. Rest in Him." },
+      strength:{ hook: "If today feels <em>too heavy</em>, this one's for you", words: "I can do all things through Christ which strengtheneth me.", ref: "Philippians 4:13", note: "You don't have to do it alone." },
+      focus:   { hook: "The verse my phone shows me every time I open <em>Instagram</em>", words: "Set your affection on things above, not on things on the earth.", ref: "Colossians 3:2", note: "One verse before every scroll." },
+      peace:   { hook: "Read this <em>before</em> you open TikTok tonight", words: "Be still, and know that I am God.", ref: "Psalm 46:10", note: "Just one breath first." },
+    }[topic];
+    const n = T.words.split(" ").length;
+    const vEnd = 3.6 + n * .22 + 3.2;
+    return { duration: vEnd + 3.2,
+      build: () => `<div class="layer full" id="h"><div class="cap" style="position:static">${T.hook}</div></div>` + verseScene("v", T.words, T.ref, T.note) + endCard("soon"),
+      frame: (t) => {
+        $("#h").style.opacity = win(t, 0, 3.4);
+        $("#v").style.opacity = win(t, 3.3, vEnd);
+        revealWords(t, "v", 3.6);
+        const tail = 3.6 + n*.22;
+        document.querySelector("#v .ref").style.opacity = ease((t - tail) / .5);
+        const note = document.querySelector("#v .note"); if (note) note.style.opacity = ease((t - tail - .9) / .6);
+        $("#glow").style.opacity = .55 * win(t, tail, 999, 1.2);
+        $("#end").style.opacity = win(t, vEnd, 999, .5);
+      } };
+  },
+
+  // 6. Pick the verse
+  pick: () => {
+    const O = [["Be still, and know that I am God.","Psalm 46:10"],["Seek ye first the kingdom of God.","Matthew 6:33"],["Set your affection on things above.","Colossians 3:2"]];
+    return { duration: 12,
+      build: () => `<div class="layer full" id="p1"><div class="cap" style="position:static">Which verse should my app show when you open <em>TikTok</em>?</div></div>
+        <div class="layer full" id="p2" style="gap:36px;padding:0 80px">${O.map(([v,r],i) => `<div class="opt" id="o${i}"><div class="n">${i+1}</div><div><p>“${v}”</p><small>${r}</small></div></div>`).join("")}</div>
+        <div class="layer full" id="p3"><div class="cap" style="position:static;font-size:130px">1, 2 or 3?</div><div class="note">Comment below. The winner goes in the app.</div></div>`,
+      frame: (t) => {
+        $("#p1").style.opacity = win(t, 0, 3.2);
+        $("#p2").style.opacity = win(t, 3.2, 9);
+        O.forEach((_, i) => { const o = ease((t - 3.4 - i*1.2) / .45); const el = $("#o"+i); el.style.opacity = o; el.style.transform = `translateY(${(1-o)*40}px)`; });
+        $("#p3").style.opacity = win(t, 9, 999);
+      } };
+  },
+
+  // 7. Streak
+  streak: () => {
+    const C = [{ a: 0, b: 4.2, html: "Build a <em>streak</em> of putting God first" }, { a: 4.4, b: 8.6, html: "Every time you open TikTok, you get a <em>verse</em> first" }];
+    return { duration: 11.5,
+      build: () => phoneWith(["today","shield"]) + caps(C) + endCard("soon"),
+      frame: (t) => {
+        runCaps(t, C);
+        const ph = win(t, 0, 8.8); $("#phone").style.opacity = ph;
+        $("#s-today").style.opacity = win(t, 0, 4.4);
+        $("#s-shield").style.opacity = win(t, 4.2, 999);
+        $("#end").style.opacity = win(t, 8.8, 999, .5);
+        $("#glow").style.opacity = .4 * win(t, 8.8, 999, .5);
+      } };
+  },
+};
+
+// ---------- entry points used by render.js ----------
+let V;
+window.setup = (name, arg) => { V = VIDEOS[name](arg); $("#stage").innerHTML = V.build(); return V.duration; };
+window.frame = (t) => V.frame(t);
+</script>
+</body></html>

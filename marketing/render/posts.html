@@ -1,0 +1,57 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Still posts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+  /* Instagram portrait post: 1080x1350 */
+  :root { --dawn:#e9b65f; --ink:#1b1608; --star:#eef0fa; --dim:#a8afcc; --line:rgba(255,255,255,.16); --glass:rgba(255,255,255,.07);
+          --serif:"Instrument Serif", Georgia, serif; --ui:"Manrope", Inter, system-ui, sans-serif; }
+  * { box-sizing:border-box; margin:0; }
+  html, body { width:1080px; height:1350px; overflow:hidden; }
+  body { font-family:var(--ui); color:var(--star);
+    background: radial-gradient(120% 45% at 50% 112%, rgba(233,182,95,.75), transparent 62%), linear-gradient(180deg,#0f1429,#1f2850 65%,#3b3a5c); }
+  .slide { position:absolute; inset:0; padding:110px 100px; display:none; flex-direction:column; justify-content:center; gap:40px; }
+  .slide.on { display:flex; }
+  .eyebrow { font-size:26px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--dawn); }
+  h1 { font-family:var(--serif); font-weight:400; font-size:120px; line-height:1.02; letter-spacing:-.01em; }
+  h1 em, h2 em { color:var(--dawn); }
+  h2 { font-family:var(--serif); font-weight:400; font-size:84px; line-height:1.08; }
+  p.body { font-size:40px; line-height:1.4; color:var(--dim); }
+  .verse { font-family:var(--serif); font-size:78px; line-height:1.12; }
+  .ref { font-size:30px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--dawn); }
+  .when { font-size:34px; color:var(--dim); border-top:2px solid var(--line); padding-top:30px; }
+  .num { font-family:var(--serif); font-size:200px; line-height:.8; color:var(--dawn); }
+  .foot { position:absolute; left:100px; right:100px; bottom:70px; display:flex; justify-content:space-between; font-size:26px; font-weight:700; color:var(--dim); }
+  .foot b { color:var(--star); }
+  .pill { align-self:flex-start; font-size:36px; font-weight:800; padding:24px 44px; border-radius:99px; background:var(--dawn); color:var(--ink); }
+  .swipe { font-size:30px; font-weight:700; color:var(--dim); }
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+const SETS = {
+  how: [
+    `<div class="eyebrow">A new app</div><h1>Your phone, but <em>God first.</em></h1><p class="body">Still pauses the apps that pull you away and gives you a moment with Him before they open.</p><div class="swipe">Swipe to see how →</div>`,
+    `<div class="num">1</div><h2>Pick the apps that pull you away</h2><p class="body">TikTok, Instagram, YouTube. Whatever you reach for without thinking.</p>`,
+    `<div class="num">2</div><h2>Open one, and see a <em>verse</em> instead</h2><p class="body">“Be still, and know that I am God.” Psalm 46:10</p>`,
+    `<div class="num">3</div><h2>Take a moment to <em>pray</em></h2><p class="body">Say Amen, or write one line to God. It takes ten seconds.</p>`,
+    `<div class="num">4</div><h2>Your apps open for 15 minutes</h2><p class="body">Then they pause again. Every pickup becomes a chance to turn to Him.</p>`,
+    `<div class="eyebrow">Still</div><h1>Pray before you <em>scroll.</em></h1><div class="pill">Coming soon to the App Store</div><p class="body">Follow so you don't miss the launch.</p>`,
+  ],
+  verses: [
+    `<div class="eyebrow">Save this</div><h1>5 verses to read <em>instead</em> of scrolling</h1><div class="swipe">Swipe →</div>`,
+    `<div class="verse">“Be still, and know that I am God.”</div><div class="ref">Psalm 46:10</div><div class="when">When you reach for your phone without thinking.</div>`,
+    `<div class="verse">“Casting all your care upon him; for he careth for you.”</div><div class="ref">1 Peter 5:7</div><div class="when">When you're anxious and want a distraction.</div>`,
+    `<div class="verse">“Come unto me, all ye that labour and are heavy laden, and I will give you rest.”</div><div class="ref">Matthew 11:28</div><div class="when">When you're tired and scrolling to escape.</div>`,
+    `<div class="verse">“Set your affection on things above, not on things on the earth.”</div><div class="ref">Colossians 3:2</div><div class="when">When the feed is pulling you in.</div>`,
+    `<div class="verse">“This is the day which the LORD hath made; we will rejoice and be glad in it.”</div><div class="ref">Psalm 118:24</div><div class="when">First thing in the morning, before any app.</div>`,
+    `<h2>Want a verse every time you open TikTok?</h2><p class="body">We're building Still, an app that pauses your apps with a Bible verse and a moment of prayer.</p><div class="pill">Coming soon · follow for launch</div>`,
+  ],
+};
+window.show = (set, i, total) => {
+  document.getElementById('root').innerHTML =
+    `<section class="slide on">${SETS[set][i]}</section><div class="foot"><span><b>Still</b> · Pray before you scroll</span><span>${i + 1} / ${total}</span></div>`;
+};
+window.count = (set) => SETS[set].length;
+</script>
+</body></html>
