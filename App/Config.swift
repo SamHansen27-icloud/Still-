@@ -8,7 +8,7 @@ enum Config {
     static var productIDs: [String] { [yearlyProductID, monthlyProductID] }
 
     /// Your hosted privacy policy (docs/privacy.html on GitHub Pages works).
-    static let privacyURL = URL(string: "https://YOUR-GITHUB-USERNAME.github.io/still/privacy.html")!
+    static let privacyURL = URL(string: "https://samhansen27-icloud.github.io/Still-/privacy.html")!
     /// Apple's standard license agreement. Fine to keep unless you write your own terms.
     static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
     /// Where people can reach you for help.

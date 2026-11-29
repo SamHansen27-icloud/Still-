@@ -12,8 +12,8 @@ Copy these into App Store Connect. Character limits are Apple's.
 | Secondary category | Productivity |
 | Age rating | 4+ (answer "None" to every content question) |
 | Price | Free (with in-app subscriptions) |
-| Support URL | https://YOUR-GITHUB-USERNAME.github.io/still/ |
-| Privacy policy URL | https://YOUR-GITHUB-USERNAME.github.io/still/privacy.html |
+| Support URL | https://samhansen27-icloud.github.io/Still-/ |
+| Privacy policy URL | https://samhansen27-icloud.github.io/Still-/privacy.html |
 | Copyright | 2026 Your Name |
 
 **Keywords (100):**
@@ -57,7 +57,7 @@ Pro: pause every app, choose verses by topic, keep a prayer journal, use morning
 Still Pro is available as a monthly or yearly subscription. Payment is charged to your Apple ID. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel any time in your Apple ID settings.
 
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Privacy Policy: https://YOUR-GITHUB-USERNAME.github.io/still/privacy.html
+Privacy Policy: https://samhansen27-icloud.github.io/Still-/privacy.html
 
 Scripture quotations are from the King James Version.
 ```

@@ -54,11 +54,11 @@ Expect **1 to 3 weeks** in total, mostly waiting for Apple.
 
 ## 2. Choose your app ID and fill in your details
 
-Pick a reverse-domain prefix that's yours, such as `com.yourname` (lowercase, no spaces). Then edit these files on GitHub (open the file and click the pencil icon):
+Pick a reverse-domain prefix that's yours, such as `com.samhansen27` (lowercase, no spaces). Then edit these files on GitHub (open the file and click the pencil icon):
 
 | File | Change |
 |---|---|
-| `project.yml` | `APP_ID_PREFIX: com.yourname` → your prefix |
+| `project.yml` | `APP_ID_PREFIX: com.samhansen27` → your prefix |
 | `App/Config.swift` | `privacyURL` (your GitHub username) and `supportEmail` |
 | `docs/privacy.html` | `[DATE]` and `[SUPPORT EMAIL]` |
 | `docs/index.html` | `[SUPPORT EMAIL]` |
@@ -67,13 +67,13 @@ Pick a reverse-domain prefix that's yours, such as `com.yourname` (lowercase, no
 Your app will use 4 bundle IDs (one for the app, three for the extensions):
 
 ```
-com.yourname.still
-com.yourname.still.ShieldConfiguration
-com.yourname.still.ShieldAction
-com.yourname.still.ActivityMonitor
+com.samhansen27.still
+com.samhansen27.still.ShieldConfiguration
+com.samhansen27.still.ShieldAction
+com.samhansen27.still.ActivityMonitor
 ```
 
-and one App Group: `group.com.yourname.still`
+and one App Group: `group.com.samhansen27.still`
 
 ## 3. Ask Apple for Screen Time permission (start early, this is the slow part)
 
@@ -88,21 +88,21 @@ Apps that pause other apps need Apple's approval to use Screen Time in the App S
 
 In **Certificates, Identifiers & Profiles › Identifiers**:
 
-1. Click **+**, choose **App Groups**, and register `group.com.yourname.still`.
+1. Click **+**, choose **App Groups**, and register `group.com.samhansen27.still`.
 2. Click **+**, choose **App IDs › App**, and register each of the 4 bundle IDs. For each one, tick:
    - **App Groups**, then click Configure and select your group
    - **Family Controls**
 
 ## 5. Create the app and an API key in App Store Connect
 
-1. In <https://appstoreconnect.apple.com>, go to **Apps › +** › **New App**: iOS, name "Still: Pray Before You Scroll", bundle ID `com.yourname.still`, SKU `still-ios`.
+1. In <https://appstoreconnect.apple.com>, go to **Apps › +** › **New App**: iOS, name "Still: Pray Before You Scroll", bundle ID `com.samhansen27.still`, SKU `still-ios`.
 2. In **Users and Access › Integrations › App Store Connect API**, create a key with **Admin** access. Download the `.p8` file (you can only download it once) and note the **Key ID** and **Issuer ID**.
 3. Find your **Team ID** at <https://developer.apple.com/account> under Membership details.
 4. In **Business** (or Agreements, Tax, and Banking), accept the **Paid Applications** agreement and add your bank and tax details. Subscriptions won't work until this is done.
 
 ## 6. Put the code on GitHub and add your secrets
 
-1. Create a free account at <https://github.com>, and create a **private** repository named `still`. (Or ask Claude to push it for you.)
+1. Create a free account at <https://github.com>, and create a **private** repository named `Still-` (already done).
 2. In the repo, go to **Settings › Secrets and variables › Actions › New repository secret**, and add:
 
 | Secret name | Value |
@@ -112,7 +112,7 @@ In **Certificates, Identifiers & Profiles › Identifiers**:
 | `ASC_ISSUER_ID` | The Issuer ID |
 | `ASC_KEY_P8` | Open the `.p8` file in a text editor and paste its whole contents |
 
-3. **Settings › Pages:** set Source to "Deploy from a branch", branch `main`, folder `/docs`. Your support page and privacy policy go live at `https://YOUR-USERNAME.github.io/still/`. (GitHub Pages on a private repo needs a paid GitHub plan; if you're on the free plan, make the repo public or host the two pages elsewhere.)
+3. **Settings › Pages:** set Source to "Deploy from a branch", branch `main`, folder `/docs`. Your support page and privacy policy go live at `https://samhansen27-icloud.github.io/Still-/`. (GitHub Pages on a private repo needs a paid GitHub plan; if you're on the free plan, make the repo public or host the two pages elsewhere.)
 
 ## 7. Build and upload
 
