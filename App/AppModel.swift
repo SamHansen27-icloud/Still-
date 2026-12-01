@@ -8,6 +8,7 @@ final class AppModel: ObservableObject {
     private let shared = SharedStore.shared
 
     @Published private(set) var authorized = false
+    @Published private(set) var notificationsAllowed = true
     @Published var onboarded: Bool { didSet { shared.onboarded = onboarded } }
     @Published private(set) var selection: FamilyActivitySelection
     @Published private(set) var unlockUntil: Date?
@@ -65,6 +66,12 @@ final class AppModel: ObservableObject {
 
     func requestNotifications() async {
         _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
+        await refreshNotificationStatus()
+    }
+
+    func refreshNotificationStatus() async {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        notificationsAllowed = settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
     }
 
     /// Saves the chosen apps. Returns false when the free plan's limit would be exceeded.
@@ -104,6 +111,7 @@ final class AppModel: ObservableObject {
     /// Called when the app becomes active.
     func sync() {
         refreshAuthorization()
+        Task { await refreshNotificationStatus() }
         ShieldController.relockIfExpired()
         unlockUntil = shared.unlockUntil
         selection = shared.selection

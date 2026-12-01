@@ -71,7 +71,7 @@ struct OnboardingView: View {
     private var howItWorks: some View {
         VStack(alignment: .leading, spacing: 26) {
             Text("How it works").font(Theme.serif(38))
-            row("hand.raised.fill", "You open TikTok or Instagram", "Still shows a short verse instead.")
+            row("hand.raised.fill", "You open an app you chose", "Still shows a short verse first.")
             row("text.bubble.fill", "You take a moment to pray", "Say Amen, or write a one-line prayer.")
             row("lock.open.fill", "Your apps open", "For 15 minutes, then they pause again.")
             row("flame.fill", "Build a streak", "Watch your time with God grow day by day.")
@@ -110,7 +110,7 @@ struct OnboardingView: View {
             Image(systemName: "apps.iphone").font(.system(size: 44)).foregroundStyle(Theme.dawn)
             Text("Which apps pull you away?").font(Theme.serif(36)).multilineTextAlignment(.center)
             Text(model.selectionCount == 0
-                 ? "Pick the apps you want to pause. Most people start with TikTok, Instagram or YouTube."
+                 ? "Pick the apps you want to pause. Most people start with social media and video apps."
                  : "\(model.selectionCount) selected. You can change this any time in Settings.")
                 .foregroundStyle(Theme.starDim).multilineTextAlignment(.center)
             if limitHit {

@@ -63,9 +63,7 @@ struct SettingsView: View {
                 Section("About") {
                     Link("Privacy policy", destination: Config.privacyURL)
                     Link("Terms of use", destination: Config.termsURL)
-                    if let mail = URL(string: "mailto:\(Config.supportEmail)") {
-                        Link("Contact support", destination: mail)
-                    }
+                    Link("Help and support", destination: Config.supportURL)
                     HStack {
                         Text("Version")
                         Spacer()

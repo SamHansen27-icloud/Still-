@@ -26,7 +26,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
 
     private func make(name: String?) -> ShieldConfiguration {
         let verse = VerseLibrary.verseForNow()
-        let title = name.map { "\($0) is paused" } ?? "Paused for a moment"
+        let title = "Take a breath first"
         let icon = UIImage(systemName: "hands.sparkles.fill")?
             .withTintColor(dawn, renderingMode: .alwaysOriginal)
 

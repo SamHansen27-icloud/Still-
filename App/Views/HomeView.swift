@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import FamilyControls
 import ManagedSettings
 
@@ -10,6 +11,7 @@ struct HomeView: View {
     @State private var showPicker = false
     @State private var draft = FamilyActivitySelection()
     @State private var limitHit = false
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         NavigationStack {
@@ -18,6 +20,7 @@ struct HomeView: View {
                 ScrollView {
                     VStack(spacing: 18) {
                         greeting
+                        if !model.authorized { screenTimeWarning } else if !model.notificationsAllowed { notificationWarning }
                         statusCard
                         streakCard
                         statsRow
@@ -51,6 +54,38 @@ struct HomeView: View {
     private var greetingText: String {
         let h = Calendar.current.component(.hour, from: Date())
         return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"
+    }
+
+    // MARK: Permission warnings
+
+    private var screenTimeWarning: some View {
+        GlassCard {
+            VStack(alignment: .leading, spacing: 10) {
+                Label("Screen Time access is off", systemImage: "exclamationmark.triangle.fill")
+                    .font(.headline).foregroundStyle(Theme.dawn)
+                Text("Still can't pause your apps without it. Allow access, then choose your apps again.")
+                    .foregroundStyle(Theme.starDim)
+                Button("Allow access") {
+                    Task {
+                        if await model.requestScreenTimeAccess() { ShieldController.applyShields() }
+                    }
+                }
+                .buttonStyle(PrimaryButtonStyle())
+            }
+        }
+    }
+
+    private var notificationWarning: some View {
+        GlassCard {
+            VStack(alignment: .leading, spacing: 10) {
+                Label("Notifications are off", systemImage: "bell.slash.fill")
+                    .font(.headline).foregroundStyle(Theme.dawn)
+                Text("“Pray to unlock” on the pause screen works by sending you a notification. Turn notifications on, or open Still and tap “Pray to unlock” here.")
+                    .foregroundStyle(Theme.starDim)
+                Button("Open Settings") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
+                    .buttonStyle(GlassButtonStyle())
+            }
+        }
     }
 
     // MARK: Lock status

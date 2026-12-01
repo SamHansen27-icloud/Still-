@@ -11,8 +11,8 @@ enum Config {
     static let privacyURL = URL(string: "https://samhansen27-icloud.github.io/Still-/privacy.html")!
     /// Apple's standard license agreement. Fine to keep unless you write your own terms.
     static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
-    /// Where people can reach you for help.
-    static let supportEmail = "support@example.com"
+    /// Support page (docs/index.html on GitHub Pages).
+    static let supportURL = URL(string: "https://samhansen27-icloud.github.io/Still-/")!
 
     /// How many apps the free plan can pause.
     static let freeAppLimit = 1

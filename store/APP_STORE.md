@@ -23,14 +23,14 @@ prayer,bible,verse,christian,screen time,app blocker,focus,devotional,faith,jesu
 
 **Promotional text (170):**
 ```
-Put God first, then scroll. Still pauses TikTok, Instagram and more with a Bible verse and a moment of prayer. Start your 3-day free trial.
+Put God first, then scroll. Still pauses the apps that pull you away with a Bible verse and a moment of prayer. Try Pro free for 3 days.
 ```
 
 **Description:**
 ```
 Still helps you put God first before you scroll.
 
-Choose the apps that pull you away, like TikTok, Instagram or YouTube. When you open one, Still pauses it and shows you a Bible verse instead. Take a moment to pray, say Amen or write one line, and your apps open for 15 minutes. Then they pause again.
+Choose the apps that pull you away, like social media, video or games. When you open one, Still pauses it and shows you a Bible verse first. Take a moment to pray, say Amen or write one line, and your apps open for 15 minutes. Then they pause again.
 
 It's a small habit that changes your day: dozens of moments with God instead of mindless scrolling.
 
@@ -90,9 +90,11 @@ To test:
 1. Launch Still and follow onboarding. Tap "Allow access" and approve Screen Time access.
 2. Tap "Choose apps" and select any app (for example Safari or Podcasts).
 3. Allow notifications. On the upgrade screen you can tap "Not now".
-4. Open the chosen app. The Still pause screen appears with a Bible verse.
+4. Open the chosen app. The Still pause screen appears ("Take a breath first") with a Bible verse.
 5. Tap "Pray to unlock". A notification appears; tap it to open Still's prayer screen.
 6. Tap "Amen". The app is unpaused for 15 minutes, then paused again automatically.
+
+If notifications are turned off, step 5 can be done instead by opening Still and tapping "Pray to unlock" on the Today screen.
 
 Subscriptions (Still Pro) unlock more apps, verse topics, the prayer journal, morning lock and longer unlock times. They can be tested in the sandbox from Settings › Upgrade to Still Pro.
 

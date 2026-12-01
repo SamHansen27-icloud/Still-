@@ -54,17 +54,9 @@ Expect **1 to 3 weeks** in total, mostly waiting for Apple.
 1. Go to <https://developer.apple.com/programs/enroll/> and enroll as an individual. It costs $99/year.
 2. Approval usually takes 1 to 2 days.
 
-## 2. Choose your app ID and fill in your details
+## 2. Your app ID and details (already filled in)
 
-Pick a reverse-domain prefix that's yours, such as `com.samhansen27` (lowercase, no spaces). Then edit these files on GitHub (open the file and click the pencil icon):
-
-| File | Change |
-|---|---|
-| `project.yml` | `APP_ID_PREFIX: com.samhansen27` → your prefix |
-| `App/Config.swift` | `privacyURL` (your GitHub username) and `supportEmail` |
-| `docs/privacy.html` | `[DATE]` and `[SUPPORT EMAIL]` |
-| `docs/index.html` | `[SUPPORT EMAIL]` |
-| `store/APP_STORE.md` | Your GitHub username in the URLs |
+The app ID prefix is `com.samhansen27`, and the privacy policy and support page point to your GitHub Pages site. The only thing left is your **support email**, which appears on the support page and privacy policy: tell Claude which address to use, or replace `[SUPPORT EMAIL]` in `docs/index.html` and `docs/privacy.html`.
 
 Your app will use 4 bundle IDs (one for the app, three for the extensions):
 

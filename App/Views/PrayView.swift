@@ -15,6 +15,8 @@ struct PrayView: View {
     @State private var errorText: String?
     @State private var showPaywall = false
     @FocusState private var writing: Bool
+    /// Decided once when the screen opens, so finishing the devotional doesn't swap the screen mid-way.
+    @State private var needsDevotional = SharedStore.shared.devotionalRequiredNow
 
     enum Mode: String, CaseIterable, Identifiable {
         case amen = "Amen", prayer = "Prayer", gratitude = "Thanks"
@@ -22,7 +24,7 @@ struct PrayView: View {
     }
 
     var body: some View {
-        if model.devotionalRequiredNow && !done {
+        if needsDevotional {
             DevotionalView(unlockAfter: true)
         } else {
             ZStack {
