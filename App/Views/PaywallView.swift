@@ -117,10 +117,12 @@ struct PaywallView: View {
                         .font(.caption).foregroundStyle(Theme.starDim)
                 }
                 Spacer()
-                if let perMonth = purchases.monthlyEquivalent(for: product) {
-                    Text("\(perMonth)/mo").font(.headline)
-                } else {
-                    Text(product.displayPrice).font(.headline)
+                // Apple requires the billed amount to be the most prominent price.
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(Purchases.perPeriod(product)).font(.headline)
+                    if let perMonth = purchases.monthlyEquivalent(for: product) {
+                        Text("\(perMonth)/mo").font(.caption2).foregroundStyle(Theme.starDim)
+                    }
                 }
             }
             .padding(14)
