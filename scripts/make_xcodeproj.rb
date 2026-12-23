@@ -67,6 +67,7 @@ end
 
 # Swift links Apple's frameworks by itself; a fixed SDK path would break on other Xcode versions.
 project.targets.each { |t| t.frameworks_build_phase.clear }
+project.objects.grep(Xcodeproj::Project::Object::PBXFileReference).select { |f| f.source_tree == 'DEVELOPER_DIR' }.each(&:remove_from_project)
 project.frameworks_group.remove_from_project
 
 project.save

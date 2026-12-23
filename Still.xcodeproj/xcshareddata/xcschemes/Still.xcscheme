@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "7F27C9445F276103338DEFB8"
+               BlueprintIdentifier = "8D67DDAB0523FECE6E48490E"
                BuildableName = "Still.app"
                BlueprintName = "Still"
                ReferencedContainer = "container:Still.xcodeproj">
