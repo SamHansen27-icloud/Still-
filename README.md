@@ -9,6 +9,16 @@ An iPhone app that pauses distracting apps with a Bible verse. You pray, and the
 - No servers, no accounts, no analytics: everything stays on the phone, so running costs are $0
 - Built in the cloud on GitHub's Mac computers, so **you don't need a Mac**
 
+## Open it in Xcode
+
+1. Install **Xcode 16 or later** from the Mac App Store.
+2. Double-click `Still.xcodeproj`.
+3. Click **Still** at the top of the left sidebar. Under **Signing & Capabilities**, choose your **Team** for all 4 targets.
+4. Plug in your iPhone, pick it at the top of the window and press **Run** (⌘R). Pausing apps only works on a real iPhone.
+5. To send it to Apple: **Product › Archive**, then **Distribute App › App Store Connect**.
+
+Added or removed files outside Xcode? Rebuild the project with `ruby scripts/make_xcodeproj.rb`.
+
 ## What's in here
 
 | Path | What it is |
@@ -18,6 +28,7 @@ An iPhone app that pauses distracting apps with a Bible verse. You pray, and the
 | `Extensions/ShieldConfiguration` | Draws the pause screen (verse plus "Pray to unlock") |
 | `Extensions/ShieldAction` | Handles the pause screen's buttons and sends the "Tap here to pray" notification |
 | `Extensions/ActivityMonitor` | Pauses apps again when the 15 minutes are up |
+| `Still.xcodeproj` | Open this in Xcode |
 | `project.yml` | Project definition (XcodeGen builds the Xcode project from it) |
 | `.github/workflows/ios.yml` | Cloud build: checks the app compiles, and uploads it to Apple when you ask |
 | `docs/` | Support page and privacy policy (host free with GitHub Pages) |
