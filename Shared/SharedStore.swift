@@ -123,6 +123,7 @@ final class SharedStore {
         append(Date(), to: Key.pauses)
     }
 
+    func recordPrayer(_ d: Date) { append(d, to: Key.prayers); markActive(d) }
     func recordPrayer() {
         append(Date(), to: Key.prayers)
         markActive(Date())

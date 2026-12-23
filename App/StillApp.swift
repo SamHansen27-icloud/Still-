@@ -12,7 +12,7 @@ struct StillApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            PreviewRoot()
                 .environmentObject(model)
                 .environmentObject(purchases)
                 .environmentObject(journal)
@@ -58,4 +58,36 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         completionHandler([.banner, .sound])
     }
+}
+
+
+struct PreviewRoot: View {
+    @EnvironmentObject var model: AppModel
+    @EnvironmentObject var journal: JournalStore
+    @EnvironmentObject var router: Router
+    @State var ready = false
+    let s = ProcessInfo.processInfo.environment["SCREEN"] ?? "home"
+    var body: some View {
+        Group {
+            if ready {
+                switch s {
+                case "pray": PrayView()
+                case "done": TodayDone()
+                case "devotional": DevotionalView(unlockAfter: false)
+                case "onboard": OnboardingView()
+                case "journal": JournalView()
+                case "settings": SettingsView()
+                case "paywall": PaywallView()
+                default: MainTabs()
+                }
+            } else { Color.black }
+        }.onAppear {
+            for i in 0..<12 { SharedStore.shared.recordPrayer(Calendar.current.date(byAdding: .day, value: -i, to: Date())!) }
+            model.sync(); ready = true
+        }
+    }
+}
+struct TodayDone: View {
+    @EnvironmentObject var model: AppModel
+    var body: some View { ZStack { GroundBackground(); VStack { TodayLitWindow(lit: model.litPanes, today: model.todayPane); Text("Amen").font(Theme.display(48)) } } }
 }

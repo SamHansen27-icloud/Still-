@@ -1,117 +1,36 @@
 name: iOS
-
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
     inputs:
       upload:
-        description: "Upload a new build to TestFlight / App Store Connect"
         type: boolean
-        default: true
-
-concurrency:
-  group: ios-${{ github.ref }}
-  cancel-in-progress: true
-
+        default: false
+  push:
+    branches: [claude/stained-glass-preview]
 jobs:
-  # Compiles the app on a Mac. Needs no Apple account or secrets, so it runs on every push.
-  build:
+  shots:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
-      - name: Install XcodeGen
-        run: brew install xcodegen
-      - name: Generate Xcode project
-        run: xcodegen generate
-      - name: Build for simulator (no signing)
-        run: |
+      - run: brew install xcodegen && xcodegen generate
+      - run: |
           set -o pipefail
-          xcodebuild -project Still.xcodeproj -scheme Still \
-            -configuration Debug \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO \
-            build 2>&1 | tee build.log | grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)" || true
+          xcodebuild -project Still.xcodeproj -scheme Still -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" build.log
-      - name: Upload build log
-        if: always()
-        uses: actions/upload-artifact@v5
-        with:
-          name: build-log
-          path: build.log
-
-  # Signs the app with your Apple account and uploads it to App Store Connect (TestFlight).
-  # Run it from the Actions tab: "iOS" > "Run workflow".
-  upload:
-    if: github.event_name == 'workflow_dispatch' && inputs.upload
-    needs: build
-    runs-on: macos-15
-    timeout-minutes: 45
-    env:
-      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-    steps:
-      - uses: actions/checkout@v5
-      - name: Check secrets
-        run: |
-          for v in TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
-            if [ -z "${!v}" ]; then echo "::error::Missing secret for $v. See README step 5."; exit 1; fi
+      - run: |
+          mkdir shots
+          xcrun simctl list devices available | grep iPhone
+          big=$(xcrun simctl list devices available | grep -E "iPhone 1[67] \(" | head -1 | grep -oE "[0-9A-F-]{36}")
+          small=$(xcrun simctl list devices available | grep -E "iPhone SE" | head -1 | grep -oE "[0-9A-F-]{36}" || true)
+          for d in $big $small; do
+            xcrun simctl boot $d; xcrun simctl bootstatus $d -b
+            xcrun simctl install $d dd/Build/Products/Debug-iphonesimulator/Still.app
+            for s in home pray done devotional onboard journal settings paywall; do
+              SIMCTL_CHILD_SCREEN=$s xcrun simctl launch --terminate-running-process $d com.samhansen27.still || true
+              sleep 6; xcrun simctl io $d screenshot shots/$([ $d = "$big" ] && echo big || echo small)-$s.png
+            done
           done
-      - name: Install XcodeGen
-        run: brew install xcodegen
-      - name: Generate Xcode project
-        run: xcodegen generate
-      - name: Save App Store Connect API key
-        run: |
-          mkdir -p "$HOME/private_keys"
-          printf '%s\n' "$ASC_KEY_P8" > "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
-      - name: Archive
-        run: |
-          set -o pipefail
-          xcodebuild -project Still.xcodeproj -scheme Still \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/Still.xcarchive" \
-            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
-            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            archive 2>&1 | tee archive.log | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" || true
-          grep -q "ARCHIVE SUCCEEDED" archive.log
-      - name: Export and upload to App Store Connect
-        run: |
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
-            <key>teamID</key><string>${TEAM_ID}</string>
-            <key>signingStyle</key><string>automatic</string>
-            <key>uploadSymbols</key><true/>
-            <key>manageAppVersionAndBuildNumber</key><false/>
-          </dict>
-          </plist>
-          EOF
-          xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/Still.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
-      - name: Upload logs
-        if: always()
+      - if: always()
         uses: actions/upload-artifact@v5
-        with:
-          name: release-logs
-          path: archive.log
-          if-no-files-found: ignore
+        with: {name: shots, path: shots}
