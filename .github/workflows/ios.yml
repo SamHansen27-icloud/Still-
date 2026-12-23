@@ -1,36 +1,38 @@
 name: iOS
 on:
-  workflow_dispatch:
-    inputs:
-      upload:
-        type: boolean
-        default: false
   push:
     branches: [claude/stained-glass-preview]
 jobs:
-  shots:
+  device-build:
     runs-on: macos-15
-    timeout-minutes: 40
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
-      - run: brew install xcodegen && xcodegen generate
       - run: |
-          set -o pipefail
-          xcodebuild -project Still.xcodeproj -scheme Still -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          xcodebuild -project Still.xcodeproj -scheme Still -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || true
+          grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" build.log | sort -u | head -40
           grep -q "BUILD SUCCEEDED" build.log
+  shots:
+    runs-on: macos-15
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        phone: ["iPhone 16", "iPhone SE (3rd generation)"]
+    steps:
+      - uses: actions/checkout@v5
       - run: |
-          mkdir shots
-          xcrun simctl list devices available | grep iPhone
-          big=$(xcrun simctl list devices available | grep -E "iPhone 1[67] \(" | head -1 | grep -oE "[0-9A-F-]{36}")
-          small=$(xcrun simctl list devices available | grep -E "iPhone SE" | head -1 | grep -oE "[0-9A-F-]{36}" || true)
-          for d in $big $small; do
-            xcrun simctl boot $d; xcrun simctl bootstatus $d -b
-            xcrun simctl install $d dd/Build/Products/Debug-iphonesimulator/Still.app
-            for s in home pray done devotional onboard journal settings paywall; do
-              SIMCTL_CHILD_SCREEN=$s xcrun simctl launch --terminate-running-process $d com.samhansen27.still || true
-              sleep 6; xcrun simctl io $d screenshot shots/$([ $d = "$big" ] && echo big || echo small)-$s.png
-            done
+          (id=$(xcrun simctl create test "${{ matrix.phone }}"); echo $id > id; xcrun simctl boot $id) &
+          xcodebuild -project Still.xcodeproj -scheme Still -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 build > build.log 2>&1 || true
+          wait
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" build.log | sort -u | head
+          grep -q "BUILD SUCCEEDED" build.log
+          d=$(cat id); xcrun simctl bootstatus $d -b; mkdir shots
+          xcrun simctl install $d dd/Build/Products/Debug-iphonesimulator/Still.app
+          for s in home pray done devotional onboard journal settings paywall; do
+            SIMCTL_CHILD_SCREEN=$s xcrun simctl launch --terminate-running-process $d com.samhansen27.still
+            sleep 5; xcrun simctl io $d screenshot shots/$s.png
           done
       - if: always()
         uses: actions/upload-artifact@v5
-        with: {name: shots, path: shots}
+        with: {name: "shots-${{ strategy.job-index }}", path: shots}
