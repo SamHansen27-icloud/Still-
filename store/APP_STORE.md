@@ -38,7 +38,7 @@ HOW IT WORKS
 • Pick the apps you want to pause
 • Open one and see a short verse
 • Tap "Pray to unlock", pray, and your apps open
-• Build a daily streak of putting God first
+• Light a stained glass window, one pane for each day you pray
 
 FEATURES
 • Verses for anxiety, peace, strength, hope, rest and more

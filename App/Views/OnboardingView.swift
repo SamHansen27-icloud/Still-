@@ -14,9 +14,9 @@ struct OnboardingView: View {
 
     var body: some View {
         ZStack {
-            SkyBackground(glow: 0.35 + Double(step) * 0.08)
+            GroundBackground()
             VStack(spacing: 0) {
-                progress
+                GlassProgress(step: step, count: 5)
                 Spacer(minLength: 16)
                 Group {
                     switch step {
@@ -45,23 +45,14 @@ struct OnboardingView: View {
         }
     }
 
-    private var progress: some View {
-        HStack(spacing: 6) {
-            ForEach(0..<5) { i in
-                Capsule().fill(i <= step ? Theme.dawn : Theme.glassLine).frame(height: 4)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
     // MARK: Steps
 
     private var welcome: some View {
         VStack(spacing: 28) {
-            Image(systemName: "hands.sparkles.fill").font(.system(size: 44)).foregroundStyle(Theme.dawn)
-            Text("Pray before\nyou scroll").font(Theme.serif(44)).multilineTextAlignment(.center)
+            GlassWindow(height: UIScreen.main.bounds.height < 750 ? 110 : 180)
+            Text("Pray before\nyou scroll").font(Theme.display(44)).multilineTextAlignment(.center)
             Text("Still pauses the apps that pull you away and gives you a moment with God first.")
-                .font(.title3).foregroundStyle(Theme.starDim).multilineTextAlignment(.center)
+                .font(.title3).foregroundStyle(Theme.textDim).multilineTextAlignment(.center)
             VerseView(verse: VerseLibrary.all[0], size: 22).padding(.top, 8)
             Spacer().frame(height: 8)
             Button("Get started") { step = 1 }.buttonStyle(PrimaryButtonStyle())
@@ -70,24 +61,24 @@ struct OnboardingView: View {
 
     private var howItWorks: some View {
         VStack(alignment: .leading, spacing: 26) {
-            Text("How it works").font(Theme.serif(38))
+            Text("How it works").font(Theme.display(38))
             row("hand.raised.fill", "You open an app you chose", "Still shows a short verse first.")
             row("text.bubble.fill", "You take a moment to pray", "Say Amen, or write a one-line prayer.")
             row("lock.open.fill", "Your apps open", "For 15 minutes, then they pause again.")
-            row("flame.fill", "Build a streak", "Watch your time with God grow day by day.")
+            row("window.vertical.closed", "Light the window", "Each day you pray lights a pane of stained glass.")
             Button("Continue") { step = 2 }.buttonStyle(PrimaryButtonStyle()).padding(.top, 8)
         }
     }
 
     private var screenTime: some View {
         VStack(spacing: 24) {
-            Image(systemName: "hourglass").font(.system(size: 44)).foregroundStyle(Theme.dawn)
-            Text("Allow Screen Time access").font(Theme.serif(36)).multilineTextAlignment(.center)
+            Image(systemName: "hourglass").font(.system(size: 44)).foregroundStyle(Theme.gold)
+            Text("Allow Screen Time access").font(Theme.display(36)).multilineTextAlignment(.center)
             Text("Still uses Apple's Screen Time to pause the apps you choose. Your activity stays on your iPhone. We never see which apps you use.")
-                .foregroundStyle(Theme.starDim).multilineTextAlignment(.center)
+                .foregroundStyle(Theme.textDim).multilineTextAlignment(.center)
             if accessDenied {
                 Text("Access wasn't allowed. Tap the button again, and choose Continue when iOS asks. If you use Screen Time with a passcode, you may need to enter it.")
-                    .font(.footnote).foregroundStyle(Theme.dawn).multilineTextAlignment(.center)
+                    .font(.footnote).foregroundStyle(Theme.gold).multilineTextAlignment(.center)
             }
             Button(model.authorized ? "Continue" : "Allow access") {
                 Task {
@@ -107,21 +98,21 @@ struct OnboardingView: View {
 
     private var chooseApps: some View {
         VStack(spacing: 24) {
-            Image(systemName: "apps.iphone").font(.system(size: 44)).foregroundStyle(Theme.dawn)
-            Text("Which apps pull you away?").font(Theme.serif(36)).multilineTextAlignment(.center)
+            Image(systemName: "apps.iphone").font(.system(size: 44)).foregroundStyle(Theme.gold)
+            Text("Which apps pull you away?").font(Theme.display(36)).multilineTextAlignment(.center)
             Text(model.selectionCount == 0
                  ? "Pick the apps you want to pause. Most people start with social media and video apps."
                  : "\(model.selectionCount) selected. You can change this any time in Settings.")
-                .foregroundStyle(Theme.starDim).multilineTextAlignment(.center)
+                .foregroundStyle(Theme.textDim).multilineTextAlignment(.center)
             if limitHit {
                 Text("The free plan pauses \(Config.freeAppLimit) app. Upgrade to pause as many as you like.")
-                    .font(.footnote).foregroundStyle(Theme.dawn).multilineTextAlignment(.center)
+                    .font(.footnote).foregroundStyle(Theme.gold).multilineTextAlignment(.center)
             }
             Button(model.selectionCount == 0 ? "Choose apps" : "Change apps") {
                 draft = model.selection
                 showPicker = true
             }
-            .buttonStyle(GlassButtonStyle())
+            .buttonStyle(SecondaryButtonStyle())
             Button("Continue") { step = 4 }
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(model.selectionCount == 0)
@@ -131,10 +122,10 @@ struct OnboardingView: View {
 
     private var notifications: some View {
         VStack(spacing: 24) {
-            Image(systemName: "bell.badge.fill").font(.system(size: 44)).foregroundStyle(Theme.dawn)
-            Text("One more thing").font(Theme.serif(36)).multilineTextAlignment(.center)
+            Image(systemName: "bell.badge.fill").font(.system(size: 44)).foregroundStyle(Theme.gold)
+            Text("One more thing").font(Theme.display(36)).multilineTextAlignment(.center)
             Text("When you tap “Pray to unlock”, Still sends a notification that opens the prayer screen. Please allow notifications so it can reach you.")
-                .foregroundStyle(Theme.starDim).multilineTextAlignment(.center)
+                .foregroundStyle(Theme.textDim).multilineTextAlignment(.center)
             Button("Allow notifications") {
                 Task {
                     await model.requestNotifications()
@@ -147,10 +138,10 @@ struct OnboardingView: View {
 
     private func row(_ icon: String, _ title: String, _ detail: String) -> some View {
         HStack(alignment: .top, spacing: 16) {
-            Image(systemName: icon).font(.title3).foregroundStyle(Theme.dawn).frame(width: 28)
+            Image(systemName: icon).font(.title3).foregroundStyle(Theme.gold).frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline)
-                Text(detail).foregroundStyle(Theme.starDim)
+                Text(detail).foregroundStyle(Theme.textDim)
             }
         }
     }

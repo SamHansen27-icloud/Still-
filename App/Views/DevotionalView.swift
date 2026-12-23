@@ -17,21 +17,16 @@ struct DevotionalView: View {
 
     var body: some View {
         ZStack {
-            SkyBackground(glow: 0.4 + Double(step) * 0.15)
+            GroundBackground()
             VStack(spacing: 20) {
                 HStack {
                     Eyebrow(text: unlockAfter ? "Morning lock" : "Morning devotional")
                     Spacer()
                     if !unlockAfter || step == 3 {
-                        Button { dismiss() } label: {
-                            Image(systemName: "xmark").font(.headline).padding(10).background(Theme.glass, in: Circle())
-                        }
-                        .accessibilityLabel("Close")
+                        CloseButton { dismiss() }
                     }
                 }
-                HStack(spacing: 6) {
-                    ForEach(0..<3) { i in Capsule().fill(i <= step ? Theme.dawn : Theme.glassLine).frame(height: 4) }
-                }
+                GlassProgress(step: step, count: 3)
                 Spacer()
                 Group {
                     switch step {
@@ -60,7 +55,7 @@ struct DevotionalView: View {
     private var reflect: some View {
         VStack(spacing: 20) {
             Eyebrow(text: "Reflect")
-            Text(Topic.morning.reflection).font(Theme.serif(28)).multilineTextAlignment(.center)
+            Text(Topic.morning.reflection).font(Theme.display(28)).multilineTextAlignment(.center)
             field("Write a thought (optional)", text: $reflection)
             Button("Continue") { step = 2 }.buttonStyle(PrimaryButtonStyle())
         }
@@ -69,19 +64,19 @@ struct DevotionalView: View {
     private var pray: some View {
         VStack(spacing: 20) {
             Eyebrow(text: "Pray")
-            Text("Give this day to God in your own words.").font(Theme.serif(28)).multilineTextAlignment(.center)
+            Text("Give this day to God in your own words.").font(Theme.display(28)).multilineTextAlignment(.center)
             field("Lord, today…", text: $prayer)
-            if let errorText { Text(errorText).font(.footnote).foregroundStyle(Theme.dawn) }
+            if let errorText { Text(errorText).font(.footnote).foregroundStyle(Theme.gold) }
             Button(unlockAfter ? "Amen · start my day" : "Amen") { finish() }.buttonStyle(PrimaryButtonStyle())
         }
     }
 
     private var finished: some View {
         VStack(spacing: 20) {
-            Image(systemName: "sunrise.fill").font(.system(size: 54)).foregroundStyle(Theme.dawn)
-            Text("Your day is off to a good start").font(Theme.serif(32)).multilineTextAlignment(.center)
+            TodayLitWindow(lit: model.litPanes, today: model.todayPane)
+            Text("Your day is off to a good start").font(Theme.display(32)).multilineTextAlignment(.center)
             Text(unlockAfter ? "Your apps are open. They'll pause again later as usual." : "\(model.streak)-day streak")
-                .foregroundStyle(Theme.starDim).multilineTextAlignment(.center)
+                .foregroundStyle(Theme.textDim).multilineTextAlignment(.center)
             Button("Done") { dismiss() }.buttonStyle(PrimaryButtonStyle())
         }
     }
@@ -90,8 +85,8 @@ struct DevotionalView: View {
         TextField(placeholder, text: text, axis: .vertical)
             .lineLimit(3...6)
             .padding(14)
-            .background(Theme.glass, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.glassLine))
+            .background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.panelLine))
     }
 
     private func finish() {

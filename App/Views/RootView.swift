@@ -32,7 +32,7 @@ struct MainTabs: View {
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "gearshape.fill") }
         }
-        .toolbarBackground(Theme.night, for: .tabBar)
+        .toolbarBackground(Theme.bar, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
     }
 }

@@ -26,6 +26,10 @@
 	<false/>
 	<key>AppGroupID</key>
 	<string>group.$(APP_ID_PREFIX).still</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Marcellus-Regular.ttf</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

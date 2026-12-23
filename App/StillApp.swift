@@ -18,7 +18,7 @@ struct StillApp: App {
                 .environmentObject(journal)
                 .environmentObject(router)
                 .preferredColorScheme(.dark)
-                .tint(Theme.dawn)
+                .tint(Theme.gold)
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {

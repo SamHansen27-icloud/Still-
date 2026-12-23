@@ -10,18 +10,18 @@ struct PaywallView: View {
 
     var body: some View {
         ZStack {
-            SkyBackground(glow: 0.55)
+            GroundBackground()
             VStack(spacing: 0) {
                 HStack {
                     Spacer()
                     Button(fromOnboarding ? "Not now" : "Close") { dismiss() }
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.starDim)
+                        .foregroundStyle(Theme.textDim)
                 }
                 ScrollView {
                     VStack(spacing: 22) {
                         Text("Seek first.\nScroll later.")
-                            .font(Theme.serif(40)).multilineTextAlignment(.center)
+                            .font(Theme.display(40)).multilineTextAlignment(.center)
                             .padding(.top, 12)
                         VStack(alignment: .leading, spacing: 12) {
                             feature("Pause every app that pulls you away")
@@ -36,7 +36,7 @@ struct PaywallView: View {
                             ProgressView().padding()
                             if purchases.errorMessage != nil {
                                 Button("Try again") { Task { await purchases.load() } }
-                                    .buttonStyle(GlassButtonStyle())
+                                    .buttonStyle(SecondaryButtonStyle())
                             }
                         } else {
                             VStack(spacing: 10) {
@@ -52,14 +52,14 @@ struct PaywallView: View {
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(selectedProduct == nil || purchases.loading)
                     Text(renewalNote)
-                        .font(.caption2).foregroundStyle(Theme.starDim).multilineTextAlignment(.center)
+                        .font(.caption2).foregroundStyle(Theme.textDim).multilineTextAlignment(.center)
                     HStack(spacing: 16) {
                         Button("Restore") { Task { await purchases.restore(); if purchases.isPro { dismiss() } } }
                         Link("Terms", destination: Config.termsURL)
                         Link("Privacy", destination: Config.privacyURL)
                     }
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(Theme.starDim)
+                    .foregroundStyle(Theme.textDim)
                 }
                 .padding(.top, 12)
             }
@@ -94,7 +94,7 @@ struct PaywallView: View {
         Label {
             Text(text)
         } icon: {
-            Image(systemName: "checkmark").foregroundStyle(Theme.dawn).fontWeight(.bold)
+            Image(systemName: "checkmark").foregroundStyle(Theme.gold).fontWeight(.bold)
         }
     }
 
@@ -107,28 +107,28 @@ struct PaywallView: View {
                     HStack(spacing: 6) {
                         Text(isYearly ? "Yearly" : "Monthly").font(.headline)
                         if isYearly {
-                            Text("BEST VALUE").font(.caption2.weight(.heavy))
+                            Text("Best value").font(.caption2.weight(.heavy))
                                 .padding(.horizontal, 6).padding(.vertical, 2)
-                                .background(Theme.dawn, in: RoundedRectangle(cornerRadius: 5))
-                                .foregroundStyle(Theme.dawnInk)
+                                .background(Theme.gold, in: RoundedRectangle(cornerRadius: 5))
+                                .foregroundStyle(Theme.goldInk)
                         }
                     }
                     Text(purchases.trialText(for: product).map { "\($0.capitalized), then \(Purchases.perPeriod(product))" } ?? Purchases.perPeriod(product))
-                        .font(.caption).foregroundStyle(Theme.starDim)
+                        .font(.caption).foregroundStyle(Theme.textDim)
                 }
                 Spacer()
                 // Apple requires the billed amount to be the most prominent price.
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(Purchases.perPeriod(product)).font(.headline)
                     if let perMonth = purchases.monthlyEquivalent(for: product) {
-                        Text("\(perMonth)/mo").font(.caption2).foregroundStyle(Theme.starDim)
+                        Text("\(perMonth)/mo").font(.caption2).foregroundStyle(Theme.textDim)
                     }
                 }
             }
             .padding(14)
-            .background(selected ? Theme.dawn.opacity(0.14) : Theme.glass, in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(selected ? Theme.dawn : Theme.glassLine, lineWidth: selected ? 2 : 1))
-            .foregroundStyle(Theme.star)
+            .background(selected ? Theme.gold.opacity(0.14) : Theme.panel, in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(selected ? Theme.gold : Theme.panelLine, lineWidth: selected ? 2 : 1))
+            .foregroundStyle(Theme.text)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])

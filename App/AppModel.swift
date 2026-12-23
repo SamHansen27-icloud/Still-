@@ -123,5 +123,17 @@ final class AppModel: ObservableObject {
     var pausesThisWeek: Int { shared.pauses(since: Day.startOfWeek) }
     var prayersThisWeek: Int { shared.prayers(since: Day.startOfWeek) }
     var skipCount: Int { shared.skipCount }
-    var activeDays: Set<String> { shared.activeDays }
+
+    /// Days of this week with a prayer, as pane numbers in the stained glass window (0 is the first day of the week).
+    var litPanes: Set<Int> {
+        let days = shared.activeDays
+        return Set((0..<StainedGlass.paneCount).filter { i in
+            guard let day = Calendar.current.date(byAdding: .day, value: i, to: Day.startOfWeek) else { return false }
+            return days.contains(Day.key(day))
+        })
+    }
+    /// Today's pane number.
+    var todayPane: Int {
+        Calendar.current.dateComponents([.day], from: Day.startOfWeek, to: Date()).day ?? 0
+    }
 }

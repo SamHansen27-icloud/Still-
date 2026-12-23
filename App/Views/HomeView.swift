@@ -16,13 +16,13 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                SkyBackground(glow: 0.3)
+                GroundBackground()
                 ScrollView {
-                    VStack(spacing: 18) {
+                    VStack(spacing: 20) {
                         greeting
                         if !model.authorized { screenTimeWarning } else if !model.notificationsAllowed { notificationWarning }
-                        statusCard
                         streakCard
+                        statusCard
                         statsRow
                         if purchases.isPro { devotionalCard }
                         appsCard
@@ -46,7 +46,7 @@ struct HomeView: View {
     private var greeting: some View {
         VStack(alignment: .leading, spacing: 4) {
             Eyebrow(text: Date().formatted(.dateTime.weekday(.wide).month().day()))
-            Text(greetingText).font(Theme.serif(34))
+            Text(greetingText).font(Theme.display(38))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -59,12 +59,12 @@ struct HomeView: View {
     // MARK: Permission warnings
 
     private var screenTimeWarning: some View {
-        GlassCard {
+        PanelCard {
             VStack(alignment: .leading, spacing: 10) {
                 Label("Screen Time access is off", systemImage: "exclamationmark.triangle.fill")
-                    .font(.headline).foregroundStyle(Theme.dawn)
+                    .font(.headline).foregroundStyle(Theme.gold)
                 Text("Still can't pause your apps without it. Allow access, then choose your apps again.")
-                    .foregroundStyle(Theme.starDim)
+                    .foregroundStyle(Theme.textDim)
                 Button("Allow access") {
                     Task {
                         if await model.requestScreenTimeAccess() { ShieldController.applyShields() }
@@ -76,14 +76,14 @@ struct HomeView: View {
     }
 
     private var notificationWarning: some View {
-        GlassCard {
+        PanelCard {
             VStack(alignment: .leading, spacing: 10) {
                 Label("Notifications are off", systemImage: "bell.slash.fill")
-                    .font(.headline).foregroundStyle(Theme.dawn)
+                    .font(.headline).foregroundStyle(Theme.gold)
                 Text("“Pray to unlock” on the pause screen works by sending you a notification. Turn notifications on, or open Still and tap “Pray to unlock” here.")
-                    .foregroundStyle(Theme.starDim)
+                    .foregroundStyle(Theme.textDim)
                 Button("Open Settings") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
-                    .buttonStyle(GlassButtonStyle())
+                    .buttonStyle(SecondaryButtonStyle())
             }
         }
     }
@@ -92,21 +92,21 @@ struct HomeView: View {
 
     private var statusCard: some View {
         TimelineView(.periodic(from: .now, by: 30)) { _ in
-            GlassCard {
+            PanelCard {
                 VStack(alignment: .leading, spacing: 14) {
                     if !model.blockingEnabled {
                         Label("Pausing is turned off", systemImage: "pause.circle")
                             .font(.headline)
-                        Text("Turn it back on in Settings when you're ready.").foregroundStyle(Theme.starDim)
+                        Text("Turn it back on in Settings when you're ready.").foregroundStyle(Theme.textDim)
                     } else if model.isUnlocked, let until = model.unlockUntil {
                         Label("Apps open until \(until.formatted(date: .omitted, time: .shortened))", systemImage: "lock.open.fill")
                             .font(.headline)
-                        Text("They'll pause again automatically.").foregroundStyle(Theme.starDim)
-                        Button("Pause them now") { model.lockNow() }.buttonStyle(GlassButtonStyle())
+                        Text("They'll pause again automatically.").foregroundStyle(Theme.textDim)
+                        Button("Pause them now") { model.lockNow() }.buttonStyle(SecondaryButtonStyle())
                     } else {
                         Label("Your apps are paused", systemImage: "lock.fill").font(.headline)
                         Text("Take a moment with God to open them for \(model.unlockMinutes) minutes.")
-                            .foregroundStyle(Theme.starDim)
+                            .foregroundStyle(Theme.textDim)
                         Button("Pray to unlock") { router.sheet = .pray }.buttonStyle(PrimaryButtonStyle())
                     }
                 }
@@ -116,69 +116,69 @@ struct HomeView: View {
 
     // MARK: Streak
 
+    /// This week's window: one pane for each day, lit on the days they prayed.
     private var streakCard: some View {
-        let days = model.activeDays
-        let week = (0..<7).reversed().compactMap { Calendar.current.date(byAdding: .day, value: -$0, to: Date()) }
-        return GlassCard {
-            VStack(spacing: 14) {
+        let lit = model.litPanes
+        return HStack(spacing: 22) {
+            GlassWindow(lit: lit, height: 230)
+            VStack(alignment: .leading, spacing: 4) {
                 Text("\(model.streak)")
-                    .font(Theme.serif(64)).foregroundStyle(Theme.dawn)
+                    .font(Theme.display(72)).foregroundStyle(Theme.gold)
                     .contentTransition(.numericText())
-                Eyebrow(text: model.streak == 1 ? "day putting God first" : "days putting God first")
-                HStack(spacing: 6) {
-                    ForEach(week, id: \.self) { day in
-                        let done = days.contains(Day.key(day))
-                        VStack(spacing: 4) {
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(done ? Theme.dawn : Theme.glass)
-                                .overlay(RoundedRectangle(cornerRadius: 8).stroke(done ? Theme.dawn : Theme.glassLine))
-                                .frame(height: 28)
-                            Text(day.formatted(.dateTime.weekday(.narrow)))
-                                .font(.caption2).foregroundStyle(Theme.starDim)
-                        }
-                        .accessibilityLabel("\(day.formatted(.dateTime.weekday(.wide))): \(done ? "prayed" : "no prayer yet")")
-                    }
-                }
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                Text(model.streak == 1 ? "day putting God first" : "days putting God first")
+                    .font(.headline)
+                Text(paneText(lit.count))
+                    .font(.subheadline).foregroundStyle(Theme.textDim)
+                    .padding(.top, 6)
             }
-            .frame(maxWidth: .infinity)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
         }
+        .accessibilityElement(children: .combine)
         .id(model.statsVersion)
+    }
+
+    private func paneText(_ count: Int) -> String {
+        switch count {
+        case 0: return "Pray today to light this week's first pane"
+        case StainedGlass.paneCount: return "This week's window is complete"
+        default: return "\(count) of \(StainedGlass.paneCount) panes lit this week"
+        }
     }
 
     private var statsRow: some View {
-        HStack(spacing: 12) {
-            stat("\(model.pausesThisWeek)", "pauses this week")
-            stat("\(model.prayersThisWeek)", "prayers this week")
-            stat("\(model.skipCount)", "times you chose not to scroll")
+        HStack(alignment: .top, spacing: 14) {
+            stat("\(model.pausesThisWeek)", "pauses this week", Theme.gold)
+            stat("\(model.prayersThisWeek)", "prayers this week", Theme.sky)
+            stat("\(model.skipCount)", "times you chose not to scroll", Theme.rose)
         }
         .id(model.statsVersion)
     }
 
-    private func stat(_ value: String, _ label: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(value).font(.title2.weight(.bold)).monospacedDigit()
-            Text(label).font(.caption).foregroundStyle(Theme.starDim).fixedSize(horizontal: false, vertical: true)
+    private func stat(_ value: String, _ label: String, _ color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).font(Theme.display(30)).foregroundStyle(color)
+            Text(label).font(.footnote).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
-        .background(Theme.glass, in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.glassLine))
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Devotional
 
     private var devotionalCard: some View {
         Button { router.sheet = .devotional } label: {
-            GlassCard {
+            PanelCard {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
                         Eyebrow(text: "Morning devotional")
                         Text(model.devotionalDoneToday ? "Done for today. Read it again?" : "Two minutes with God")
-                            .font(.headline).foregroundStyle(Theme.star)
+                            .font(.headline).foregroundStyle(Theme.text)
                     }
                     Spacer()
                     Image(systemName: model.devotionalDoneToday ? "checkmark.circle.fill" : "sunrise.fill")
-                        .font(.title2).foregroundStyle(Theme.dawn)
+                        .font(.title2).foregroundStyle(Theme.gold)
                 }
             }
         }
@@ -188,7 +188,7 @@ struct HomeView: View {
     // MARK: Apps
 
     private var appsCard: some View {
-        GlassCard {
+        PanelCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Eyebrow(text: "Paused apps")
@@ -200,7 +200,7 @@ struct HomeView: View {
                     .font(.subheadline.weight(.semibold))
                 }
                 if model.selectionCount == 0 {
-                    Text("No apps chosen yet.").foregroundStyle(Theme.starDim)
+                    Text("No apps chosen yet.").foregroundStyle(Theme.textDim)
                 } else {
                     ForEach(Array(model.selection.applicationTokens), id: \.self) { token in
                         Label(token).labelStyle(.titleAndIcon)
@@ -218,17 +218,17 @@ struct HomeView: View {
 
     private var upgradeCard: some View {
         Button { router.sheet = .paywall } label: {
-            GlassCard {
+            PanelCard {
                 HStack(spacing: 12) {
-                    Image(systemName: "sparkles").font(.title2).foregroundStyle(Theme.dawn)
+                    Image(systemName: "sparkles").font(.title2).foregroundStyle(Theme.gold)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Still Pro").font(.headline).foregroundStyle(Theme.star)
+                        Text("Still Pro").font(.headline).foregroundStyle(Theme.text)
                         Text("Pause every app, verses by topic, journal and morning lock.")
-                            .font(.subheadline).foregroundStyle(Theme.starDim)
+                            .font(.subheadline).foregroundStyle(Theme.textDim)
                             .multilineTextAlignment(.leading)
                     }
                     Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(Theme.starDim)
+                    Image(systemName: "chevron.right").foregroundStyle(Theme.textDim)
                 }
             }
         }

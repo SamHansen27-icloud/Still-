@@ -28,7 +28,7 @@ struct PrayView: View {
             DevotionalView(unlockAfter: true)
         } else {
             ZStack {
-                SkyBackground(glow: done ? 0.75 : 0.45)
+                GroundBackground()
                 if done { doneView } else { prayView }
             }
             .animation(.easeInOut(duration: 0.4), value: done)
@@ -44,18 +44,28 @@ struct PrayView: View {
 
     private var prayView: some View {
         VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark").font(.headline).padding(10).background(Theme.glass, in: Circle())
+            Color.clear
+                .frame(height: writing ? 52 : raysHeight)
+                .frame(maxWidth: .infinity)
+                .background { GlassRays().ignoresSafeArea(edges: .top) }
+                .overlay(alignment: .topTrailing) {
+                    CloseButton { dismiss() }.padding(.trailing, 16)
                 }
-                .accessibilityLabel("Close")
-            }
+                .animation(.easeInOut(duration: 0.25), value: writing)
+            prayContent
+        }
+    }
+
+    /// Leaves room for the verse and buttons on smaller iPhones.
+    private var raysHeight: CGFloat { UIScreen.main.bounds.height < 750 ? 90 : 170 }
+
+    private var prayContent: some View {
+        VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 22) {
                     Eyebrow(text: "What's on your heart?")
                     topics
-                    VerseView(verse: verse, size: 26)
+                    VerseView(verse: verse, size: 29)
                         .padding(.vertical, 8)
                         .onTapGesture { verse = VerseLibrary.random(topic: topic, excluding: verse) }
                     Picker("How do you want to pray?", selection: $mode) {
@@ -67,11 +77,11 @@ struct PrayView: View {
                             .lineLimit(3...6)
                             .focused($writing)
                             .padding(14)
-                            .background(Theme.glass, in: RoundedRectangle(cornerRadius: 14))
-                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.glassLine))
+                            .background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
+                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.panelLine))
                     } else {
                         Text((topic ?? .peace).reflection)
-                            .font(.callout).foregroundStyle(Theme.starDim).multilineTextAlignment(.center)
+                            .font(.callout).foregroundStyle(Theme.textDim).multilineTextAlignment(.center)
                     }
                 }
                 .padding(.top, 8)
@@ -79,16 +89,17 @@ struct PrayView: View {
             .scrollDismissesKeyboard(.interactively)
             VStack(spacing: 10) {
                 if let errorText {
-                    Text(errorText).font(.footnote).foregroundStyle(Theme.dawn).multilineTextAlignment(.center)
+                    Text(errorText).font(.footnote).foregroundStyle(Theme.gold).multilineTextAlignment(.center)
                 }
                 Button(buttonTitle) { complete() }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(mode != .amen && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                Text(unlockNote).font(.caption).foregroundStyle(Theme.starDim)
+                Text(unlockNote).font(.caption).foregroundStyle(Theme.textDim)
             }
             .padding(.top, 12)
         }
-        .padding(20)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 20)
     }
 
     private var topics: some View {
@@ -107,10 +118,9 @@ struct PrayView: View {
                             Text(t.title)
                         }
                         .font(.subheadline.weight(on ? .bold : .medium))
-                        .padding(.horizontal, 12).padding(.vertical, 7)
-                        .background(on ? Theme.dawn : Color.clear, in: Capsule())
-                        .overlay(Capsule().stroke(on ? Theme.dawn : Theme.glassLine))
-                        .foregroundStyle(on ? Theme.dawnInk : Theme.starDim)
+                        .padding(.horizontal, 14).padding(.vertical, 11)
+                        .background(on ? Theme.gold : Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+                        .foregroundStyle(on ? Theme.goldInk : Theme.text)
                     }
                     .buttonStyle(.plain)
                 }
@@ -134,16 +144,16 @@ struct PrayView: View {
     private var doneView: some View {
         VStack(spacing: 22) {
             Spacer()
-            Image(systemName: "sun.max.fill").font(.system(size: 54)).foregroundStyle(Theme.dawn)
-            Text("Amen").font(Theme.serif(48))
+            TodayLitWindow(lit: model.litPanes, today: model.todayPane)
+            Text("Amen").font(Theme.display(48))
             if shouldUnlock, let until = model.unlockUntil {
                 Text("Your apps are open until \(until.formatted(date: .omitted, time: .shortened)). Go ahead and open them from your home screen.")
-                    .foregroundStyle(Theme.starDim).multilineTextAlignment(.center)
+                    .foregroundStyle(Theme.textDim).multilineTextAlignment(.center)
             } else {
                 Text("Thank you for spending a moment with God.")
-                    .foregroundStyle(Theme.starDim).multilineTextAlignment(.center)
+                    .foregroundStyle(Theme.textDim).multilineTextAlignment(.center)
             }
-            Text("\(model.streak)-day streak").font(.headline).foregroundStyle(Theme.dawn)
+            Text("\(model.streak)-day streak").font(.headline).foregroundStyle(Theme.gold)
             Spacer()
             Button("Done") { dismiss() }.buttonStyle(PrimaryButtonStyle())
         }
