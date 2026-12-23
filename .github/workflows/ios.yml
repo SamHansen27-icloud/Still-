@@ -4,7 +4,11 @@ on:
     branches: [claude/stained-glass-preview]
 jobs:
   device-build:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
@@ -13,17 +17,18 @@ jobs:
           grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" build.log | sort -u | head -40
           grep -q "BUILD SUCCEEDED" build.log
   shots:
-    runs-on: macos-15
-    timeout-minutes: 30
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
+        os: [macos-15, macos-15-intel]
         phone: ["iPhone 16", "iPhone SE (3rd generation)"]
     steps:
       - uses: actions/checkout@v5
       - run: |
           (id=$(xcrun simctl create test "${{ matrix.phone }}"); echo $id > id; xcrun simctl boot $id) &
-          xcodebuild -project Still.xcodeproj -scheme Still -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 build > build.log 2>&1 || true
+          xcodebuild -project Still.xcodeproj -scheme Still -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || true
           wait
           grep -E "error:|BUILD (SUCCEEDED|FAILED)" build.log | sort -u | head
           grep -q "BUILD SUCCEEDED" build.log
